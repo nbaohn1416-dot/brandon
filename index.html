@@ -91,6 +91,13 @@ nav b{font-size:1.05rem;white-space:nowrap}
 .proj{display:flex;flex-direction:column;align-items:flex-start;gap:10px;text-align:left;font:inherit;color:var(--burg);cursor:pointer}
 .proj:hover{background:var(--cream)}.proj h3{font-size:1.9rem}
 .grp{font-size:1.7rem;margin:0 0 6px}.note{font:.9rem var(--sans);margin-bottom:18px}.grpwrap+.grpwrap{margin-top:56px}
+.sub{font-size:clamp(1.6rem,4vw,2.4rem);margin:64px 0 18px;padding-top:18px;border-top:1px solid var(--burg)}
+.role{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:20px}.role h3{font-size:1.4rem;margin-bottom:12px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.logo{aspect-ratio:1.4;display:grid;place-items:center;border:1px solid var(--burg);font:700 1.7rem/1.1 var(--serif);text-align:center;padding:12px;background:var(--cream)}
+.revrow{display:grid;grid-template-columns:200px 70px 1fr;gap:20px;padding:16px 0;border-bottom:1px solid var(--burg);font:.95rem/1.55 var(--sans)}
+.revrow b{font:700 1.05rem var(--serif)}
+.modal .card.wide{max-width:920px}
 /* form */
 form{display:grid;gap:12px}
 input,textarea{font:1rem var(--sans);padding:13px 18px;border:1px solid var(--burg);background:var(--cream);color:var(--burg);border-radius:24px;width:100%}
@@ -105,6 +112,7 @@ footer{border-top:1px solid var(--burg);padding:24px 0;font:.85rem var(--sans);t
  .toc,.split,.cols,.gal{grid-template-columns:1fr}
  .preview{display:none}.bag{grid-template-columns:repeat(2,1fr)}
  .drawer{width:100%}.view .top{padding:12px 16px}
+ .role{grid-template-columns:1fr}.revrow{grid-template-columns:1fr;gap:6px}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}.rv{opacity:1;transform:none}}
 </style>
@@ -124,7 +132,7 @@ footer{border-top:1px solid var(--burg);padding:24px 0;font:.85rem var(--sans);t
  <img src="IMG_4061.JPG" alt="Brandon Nguyen" style="width:100%;aspect-ratio:4/5;object-fit:cover;object-position:center top;border:1px solid #512733">
  <div>
   <h2>Introduction</h2>
-  <p>Hi, I’m Bao Nguyen—though most people call me Brandon. I’m studying Marketing with a Digital Marketing emphasis at UGA’s Terry College of Business, and I spend a lot of my time looking at the intersection of culture and commerce.<p>
+  <p>Hi, my name is Bao Nguyen — or you can call me Brandon. I study Marketing at the University of Georgia's Terry College of Business, with an emphasis on Digital Marketing. I spend most of my time where culture and commerce meet.</p>
   <p>I'm drawn to campaigns that feel like moments where culture is shifted, not ads. Katseye's "Better in Denim" is a favorite: it took a familiar product and made it a shared piece of pop culture, led by the people who wear it. That's the kind of work I want to make.</p>
   <p>Across an agency internship, a student organization, and course projects, I've learned to turn a brand's story into content that people want to share.</p>
   <a class="btn" href="Brandon_Nguyen_Resume.pdf" target="_blank" rel="noopener" id="resume">Access My Resume</a>
@@ -151,7 +159,7 @@ footer{border-top:1px solid var(--burg);padding:24px 0;font:.85rem var(--sans);t
  <button class="feature card" id="openWorks">
   <span class="pill">New York, NY</span>
   <h3>Marketing &amp; Public Relations Intern at Speke Media Group</h3>
-  <p style="max-width:680px">I supported PR and marketing campaigns for healthcare, magazines, and sports industries: building pitch decks, researching trends, and drafting outreach and content ideas. Open the collection to see the decks.</p>
+  <p style="max-width:680px">As Marketing and Public Relations intern, I blended visual design with operational strategy to support client deliverables and agency branding: slide decks in Canva and PowerPoint, market research briefs, and post-meeting recaps. Open the collection to see my role, brands, work, and my manager's review.</p>
   <span class="btn">Click to View Internship Works Collection →</span>
  </button></div></section>
 
@@ -190,8 +198,11 @@ footer{border-top:1px solid var(--burg);padding:24px 0;font:.85rem var(--sans);t
  <div class="wrap" style="padding-top:48px;padding-bottom:80px">
   <span class="pill">Speke Media Group · New York, NY</span>
   <h2 style="margin-top:16px">Internship Works Collection</h2>
-  <p style="max-width:620px">Pitch decks, campaign decks, and PR deliverables. Placeholder pieces: swap in your real work.</p>
-  <div class="gal" id="worksGal"></div></div></div>
+  <h3 class="sub">My role</h3><div class="role" id="roleBox"></div>
+  <h3 class="sub">Brands I worked with</h3><div class="gal" id="brandsBox"></div>
+  <h3 class="sub">Selected work</h3><div class="gal" id="worksGal"></div>
+  <h3 class="sub">Review from my manager</h3><p class="sans" id="revAvg" style="margin-bottom:8px"></p><div id="reviewBox"></div>
+ </div></div>
 
 <div class="modal" id="modal"><div class="card" role="dialog" aria-modal="true"><button class="btn ghost x" data-close="modal">Close</button><div id="modalBody"></div></div></div>
 <aside class="drawer" id="drawer" aria-label="Case study"><button class="btn ghost x" data-close="drawer">Close</button><div id="drawerBody"></div></aside>
@@ -216,11 +227,33 @@ const tools={
  "PowerPoint":"Pitch decks and campaign presentations.",
  "Slack":"Day-to-day team collaboration.",
  "Instagram":"Platform research and community engagement."};
+// To show a deck inside a work card: put its Canva embed link in embed:"" OR a PDF file name in pdf:"" (upload the PDF to the repo).
 const works=[
- {t:"Seasonal Beauty Launch",tag:"Pitch deck",s:"A launch pitch for a fall skincare line, built around a single sensory idea.",d:["Concept: cozy, ritual-led launch story","Audience: beauty shoppers aged 18–28","Deliverables: 14-slide pitch deck, media list, sample press note"]},
- {t:"Influencer Seeding Strategy",tag:"Campaign deck",s:"A plan for gifting products to micro-creators and tracking what they post.",d:["Concept: tiered seeding with 30 micro-creators","Audience: lifestyle and beauty creators","Deliverables: creator shortlist, gifting kit mockup, tracking sheet"]},
- {t:"Consumer Trend Report",tag:"Research",s:"A short report on what young shoppers are talking about and buying.",d:["Concept: three trends, each with a brand example","Audience: account and creative teams","Deliverables: 10-page report, one-page summary"]},
- {t:"Press Kit & Outreach Pack",tag:"PR deliverable",s:"Media outreach materials for a new product moment.",d:["Concept: one clear story, easy to cover","Audience: lifestyle editors and reporters","Deliverables: press release draft, pitch emails, fact sheet"]}];
+ {t:"Client Wins Template Suite",tag:"Social media · Brand guidelines",role:"Social Media",tools:"Canva",embed:"",pdf:"",
+  s:"Designed a standardized “Client Wins” template suite and posting framework to streamline content creation, showcase client success, and keep the brand consistent across social channels.",
+  d:[["Template & Visual Rules","Created reusable graphic templates with clear visual rules, usage descriptions, and brand guidelines."],["Content Guidelines & Copywriting","Drafted caption-writing guidelines and wrote captions that highlight client milestones and drive engagement."],["Process Standardization","Set posting criteria so the team can gather client data, format graphics, and publish client success stories."]]},
+ {t:"LinkedIn Banner Concepts & Web Rebuild Visuals",tag:"Visual design",role:"Social Media / Visual Designer",tools:"Canva",embed:"",pdf:"",
+  s:"Designed 3 distinct LinkedIn banner concepts to set a refreshed visual direction for an upcoming website rebuild, aligning personal branding, digital messaging, and tone across professional channels.",
+  d:[["Concept Development","Created 3 visual concepts balancing typography, brand assets, and messaging tailored to LinkedIn's display specs."],["Brand Alignment","Unified colors, fonts, and imagery to set the visual baseline for the website redesign."]]},
+ {t:"Social Strategy Audit & Team Leadership",tag:"Leadership · Strategy",role:"Social Media Manager, Team Lead",tools:"Slack, ClickUp",embed:"",pdf:"",
+  s:"Led the intern team to audit and improve our social media strategy while streamlining collaboration, using Slack for communication and ClickUp to track project progress.",
+  d:[["Strategy & Content Audit","Reviewed SOPs, evaluated marketing plans, and audited Instagram performance to fix content gaps and find growth opportunities."],["Role Management","Defined team roles and drafted job descriptions to clear up responsibilities and balance workloads."],["Leadership Debrief","Scheduled and led a presentation to my manager sharing team findings, new role structures, and strategic recommendations."]]}];
+const role={s:"As Marketing and Public Relations intern at Speke Media Group, I blended visual design with operational strategy to support client deliverables and agency branding. I was responsible for end-to-end slide deck creation in Canva and PowerPoint, market research briefs, and post-meeting recaps. Key creative work included brand-aligned LinkedIn collateral, new campaign concept pitches, and digital asset management in Google Workspace.",
+ tools:["Canva","PowerPoint","Docs","Sheets","ClickUp","Slack","Email"],
+ skills:["Adaptability & Tone Flexibility","Organization & Workflow Management","Communication","Media Monitoring & Tracking","PR Research & Outreach Prep","Content & Copywriting"]};
+// Add a logo file with logo:"blackdoctor.png" (upload it to the repo) to replace the name tile.
+const brands=[
+ {n:"BlackDoctor",logo:"",s:"Designed interactive Canva decks to consolidate press coverage, media mentions, and publication features, turning raw PR data and press links into a polished, brand-aligned asset."},
+ {n:"Yerba Buena",logo:"",s:"Helped finalize high-stakes Canva decks and visual collateral, elevating raw layouts into client-ready presentations that met strict brand standards."},
+ {n:"Story House",logo:"",s:"Supported PR and marketing operations by building event assets, organizing outreach targets, and compiling post-event client deliverables, plus media research and content logistics."}];
+const review=[
+ ["Administrative Work",5,"Perfected calendar and meeting scheduling in three months, answered emails promptly, and picked up ClickUp quickly. Next step: updating task statuses in real time."],
+ ["Client-Specific Tasks",5,"Carried real client deliverables across BlackDoctor, Yerba Buena, HBCU Champs, and Story House, improving through revision rounds until drafts were close to client-ready on the first pass."],
+ ["PR Tasks",4,"Completed media sweeps, outlet research, a reputation cleanup plan, podcast research, and a meeting recap on deadline, and handled the midway shift from social to PR well."],
+ ["General PR & Administrative Support",5,"His strongest area: built the full social media strategy and guide decks, the Speke-Easy concept with SOPs and episode scripts, same-day LinkedIn banner concepts, and a consolidated social tracker."],
+ ["Learning and Growth",5,"A fast learner who applied feedback on branding guidelines, agenda writing, and deck formatting, growing from intern-level social tasks into client-facing PR support."],
+ ["Accountability and Communication",4,"Hit his deadlines and asked good clarifying questions. Growth area: confirming when completed work is done or sending it by email."],
+ ["Attitude and Initiative",5,"Showed professionalism and genuine initiative: led the intern team on the social strategy project, proposed tracker improvements, and volunteered mockups beyond what was asked."]];
 const projects=[
  {type:"personal",embed:"https://www.canva.com/design/DAHPq8ZcqV4/EhKfTHSvDCWEPChN3LEVUQ/view?embed",t:"Rhode x Jennie Collab — IT Girl's Secret Unlocked",tag:"Personal Project · Mock Campaign",s:"A self-initiated mock collaboration between Rhode and Jennie that treats the 'it girl' look as a secret worth unlocking.",
   c:"Rhode and Jennie launch a limited capsule built around the idea that effortless style has a secret. Each drop reveals one 'unlock' through teasers, creator reveals, and a pop-up moment.",
@@ -249,7 +282,11 @@ $("bag").innerHTML=Object.keys(tools).map(k=>`<button>${k}</button>`).join("");
 $("bag").onclick=e=>{const b=e.target.closest("button");if(!b)return;
  document.querySelectorAll("#bag button").forEach(x=>x.classList.toggle("on",x===b));
  $("bagNote").textContent=tools[b.textContent]};
-$("worksGal").innerHTML=works.map((w,i)=>`<button class="piece" data-w="${i}"><div class="art">${w.t}</div><div class="txt"><small>${w.tag}</small><p>${w.s}</p></div></button>`).join("");
+$("roleBox").innerHTML=`<div class="card"><p>${role.s}</p></div><div class="card"><h3>Tools</h3><div class="chips">${role.tools.map(x=>`<span class="pill">${x}</span>`).join("")}</div></div><div class="card"><h3>Skills</h3><ul class="list">${role.skills.map(x=>`<li>${x}</li>`).join("")}</ul></div>`;
+$("brandsBox").innerHTML=brands.map(b=>`<div class="card"><div class="logo">${b.logo?`<img src="${b.logo}" alt="${b.n}" style="max-width:100%;max-height:100%">`:b.n}</div><h3 style="font-size:1.4rem;margin:16px 0 8px">${b.n}</h3><p>${b.s}</p></div>`).join("");
+$("worksGal").innerHTML=works.map((w,i)=>`<button class="piece" data-w="${i}"><div class="art">${w.t}</div><div class="txt"><small>${w.tag}</small><p>${w.s.slice(0,115)}…</p><small>${w.embed||w.pdf?"View file →":"View details →"}</small></div></button>`).join("");
+$("revAvg").textContent="Average rating: "+(review.reduce((a,r)=>a+r[1],0)/review.length).toFixed(1)+" / 5";
+$("reviewBox").innerHTML=review.map(r=>`<div class="revrow"><b>${r[0]}</b><span class="pill" style="justify-self:start;align-self:start">${r[1]} / 5</span><span>${r[2]}</span></div>`).join("");
 const grp=(type,label,note)=>`<div class="grpwrap"><h3 class="grp">${label}</h3><p class="note">${note}</p><div class="cols">`+projects.map((p,i)=>p.type===type?`<button class="card proj" data-p="${i}"><span class="pill">${p.tag}</span><h3>${p.t}</h3><p>${p.s}</p><span class="btn">Open case study</span></button>`:"").join("")+`</div></div>`;
 $("projGrid").innerHTML=grp("personal","Personal Projects","Campaigns I dreamed up on my own, outside of class.")+grp("class","Class Projects","Marketing projects completed for my courses at UGA.");
 let lastFocus;
@@ -258,7 +295,9 @@ function close(id){$(id).classList.remove("open");if(lastFocus)lastFocus.focus()
 function closeAll(){["works","modal","drawer"].forEach(i=>$(i).classList.remove("open"))}
 $("openWorks").onclick=()=>open("works");
 $("worksGal").onclick=e=>{const b=e.target.closest("[data-w]");if(!b)return;const w=works[b.dataset.w];
- $("modalBody").innerHTML=`<span class="pill">${w.tag}</span><h3>${w.t}</h3><p>${w.s}</p>`+w.d.map(x=>`<h4>${x.split(":")[0]}</h4><p>${x.split(":")[1]}</p>`).join("");open("modal")};
+ const m=w.embed?`<div style="position:relative;padding-top:56.25%;margin:16px 0;border:1px solid #512733"><iframe src="${w.embed}" style="position:absolute;inset:0;width:100%;height:100%;border:0" allowfullscreen loading="lazy" title="${w.t}"></iframe></div><a class="btn" href="${w.embed}" target="_blank" rel="noopener">Open in Canva</a>`:w.pdf?`<iframe src="${w.pdf}" style="width:100%;height:60vh;margin:16px 0;border:1px solid #512733" title="${w.t}"></iframe><a class="btn" href="${w.pdf}" target="_blank" rel="noopener">Open PDF</a>`:"";
+ $("modalBody").innerHTML=`<span class="pill">${w.tag}</span><h3>${w.t}</h3><p class="sans" style="font-size:.9rem">Role: ${w.role} · Tools: ${w.tools}</p><p style="margin-top:10px">${w.s}</p>${m}`+w.d.map(x=>`<h4>${x[0]}</h4><p>${x[1]}</p>`).join("");
+ $("modal").firstElementChild.classList.toggle("wide",!!(w.embed||w.pdf));open("modal")};
 $("projGrid").onclick=e=>{const b=e.target.closest("[data-p]");if(!b)return;const p=projects[b.dataset.p];
  $("drawerBody").innerHTML=`<span class="pill">${p.tag}</span><h3>${p.t}</h3><p>${p.s}</p>${p.embed?`<div style="position:relative;padding-top:56.25%;margin:16px 0;border:1px solid #512733"><iframe src="${p.embed}" style="position:absolute;inset:0;width:100%;height:100%;border:0" allowfullscreen loading="lazy" title="${p.t}"></iframe></div><a class="btn" href="${p.embed}" target="_blank" rel="noopener">Open in Canva</a>`:""}<h4>Campaign Concept</h4><p>${p.c}</p><h4>Target Audience</h4><p>${p.a}</p><h4>Visual Direction</h4><p>${p.v}</p><h4>Deliverables</h4><ul class="list">${p.dl.map(d=>`<li>${d}</li>`).join("")}</ul>`;open("drawer")};
 document.addEventListener("keydown",e=>{if(e.key==="Escape")closeAll()});
