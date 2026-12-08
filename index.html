@@ -94,7 +94,7 @@ nav b{font-size:1.05rem;white-space:nowrap}
 .sub{font-size:clamp(1.6rem,4vw,2.4rem);margin:64px 0 18px;padding-top:18px;border-top:1px solid var(--burg)}
 .role{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:20px}.role h3{font-size:1.4rem;margin-bottom:12px}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
-.logo{aspect-ratio:1.4;display:grid;place-items:center;border:1px solid var(--burg);font:700 1.7rem/1.1 var(--serif);text-align:center;padding:12px;background:var(--cream)}
+.logo{position:relative;overflow:hidden;aspect-ratio:1.4;display:grid;place-items:center;border:1px solid var(--burg);font:700 1.7rem/1.1 var(--serif);text-align:center;padding:12px;background:var(--cream)}
 .revrow{display:grid;grid-template-columns:200px 70px 1fr;gap:20px;padding:16px 0;border-bottom:1px solid var(--burg);font:.95rem/1.55 var(--sans)}
 .revrow b{font:700 1.05rem var(--serif)}
 .modal .card.wide{max-width:920px}
@@ -283,7 +283,7 @@ $("bag").onclick=e=>{const b=e.target.closest("button");if(!b)return;
  document.querySelectorAll("#bag button").forEach(x=>x.classList.toggle("on",x===b));
  $("bagNote").textContent=tools[b.textContent]};
 $("roleBox").innerHTML=`<div class="card"><p>${role.s}</p></div><div class="card"><h3>Tools</h3><div class="chips">${role.tools.map(x=>`<span class="pill">${x}</span>`).join("")}</div></div><div class="card"><h3>Skills</h3><ul class="list">${role.skills.map(x=>`<li>${x}</li>`).join("")}</ul></div>`;
-$("brandsBox").innerHTML=brands.map(b=>`<div class="card"><div class="logo">${b.logo?`<img src="${b.logo}" alt="${b.n}" style="max-width:100%;max-height:100%">`:b.n}</div><h3 style="font-size:1.4rem;margin:16px 0 8px">${b.n}</h3><p>${b.s}</p></div>`).join("");
+$("brandsBox").innerHTML=brands.map(b=>`<div class="card"><div class="logo">${b.logo?`<img src="${b.logo}" alt="${b.n}" style="position:absolute;inset:0;width:100%;height:100%;object-fit:contain">`:b.n}</div><h3 style="font-size:1.4rem;margin:16px 0 8px">${b.n}</h3><p>${b.s}</p></div>`).join("");
 $("worksGal").innerHTML=works.map((w,i)=>`<button class="piece" data-w="${i}"><div class="art">${w.t}</div><div class="txt"><small>${w.tag}</small><p>${w.s.slice(0,115)}…</p><small>${w.embed||w.pdf?"View file →":"View details →"}</small></div></button>`).join("");
 $("revAvg").textContent="Average rating: "+(review.reduce((a,r)=>a+r[1],0)/review.length).toFixed(1)+" / 5";
 $("reviewBox").innerHTML=review.map(r=>`<div class="revrow"><b>${r[0]}</b><span class="pill" style="justify-self:start;align-self:start">${r[1]} / 5</span><span>${r[2]}</span></div>`).join("");
